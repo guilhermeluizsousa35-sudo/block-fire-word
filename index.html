@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BLOCK FIRE WORLD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#101827ee,#183b55ee);z-index:5;padding:18px}.card{width:min(420px,100%);background:#172638;border:1px solid #41627b;border-radius:20px;padding:24px;box-shadow:0 15px 60px #0008;text-align:center}.logo{font-size:clamp(28px,8vw,42px);font-weight:1000;line-height:1;color:#ffcc42;text-shadow:3px 3px #a43b19;margin:5px 0 12px}.sub{color:#b7c9d8;margin-bottom:18px}.field{width:100%;padding:13px;margin:7px 0;border:1px solid #49647a;border-radius:10px;background:#0e1a28;color:white;font-size:16px}.btn{border:0;border-radius:12px;background:#ffb52e;color:#251600;font-weight:900;padding:13px 17px;font-size:16px;margin:6px;cursor:pointer}.btn.secondary{background:#2c526c;color:white}.small{font-size:12px;color:#9db2c2;line-height:1.4}.hidden{display:none!important}#hud{position:fixed;inset:0;pointer-events:none;z-index:2}.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pill{background:#0b1725cc;border:1px solid #ffffff2a;border-radius:12px;padding:8px 11px;font-weight:800;text-shadow:1px 1px #000}.health{height:8px;width:110px;background:#512b2b;border-radius:8px;margin-top:5px;overflow:hidden}.health span{display:block;height:100%;width:100%;background:#4be080}.controls{position:absolute;bottom:18px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:5px;pointer-events:auto}.control{background:#102438b8;border:1px solid #cde8ff77;border-radius:13px;color:white;font-size:21px;font-weight:900;touch-action:none}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.actions{display:flex;flex-direction:column;gap:10px;pointer-events:auto}.actions button{width:76px;height:65px;border-radius:50%;background:#e34a35dc;border:2px solid #ffd6a0;color:white;font-weight:900}.actions .jump{background:#267bb9dc}.hint{position:absolute;top:66px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#e1efff;text-shadow:1px 2px #000}.bottomnote{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#d1e0ed;text-shadow:1px 1px #000;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ .panel{padding:8px}.card{width:min(680px,96vw);max-height:94vh;overflow:auto;padding:13px 18px;border-radius:16px}
+ .logo{font-size:clamp(22px,5vh,34px);margin:2px 0 5px}.sub{margin-bottom:7px}
+ .field{padding:8px;margin:4px 0}.btn{padding:8px 13px;margin:3px;font-size:14px}
+ .controls{bottom:8px;left:10px;right:10px}.pad{grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px}
+ .actions{flex-direction:row;gap:7px}.actions button{width:62px;height:54px;font-size:12px}
+ .top{top:6px;left:8px;right:8px}.pill{padding:5px 8px;font-size:12px}.health{height:6px;width:85px}
+ .hint{top:48px}.bottomnote{display:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+ #rotateNotice{display:flex}
+}
+#rotateNotice{display:none;position:fixed;z-index:20;inset:0;background:#091522f5;color:#fff;align-items:center;justify-content:center;text-align:center;padding:25px;font-weight:800}
+.rotateCard{max-width:300px}.rotateIcon{font-size:56px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="rotateNotice"><div class="rotateCard"><div class="rotateIcon">📱↻</div>VIRE O CELULAR DE LADO<br><small style="font-weight:400;color:#b9c9d8">BLOCK FIRE WORLD foi feito para jogar na horizontal.</small></div></div>
+<div id="login" class="panel"><div class="card"><div class="logo">BLOCK FIRE<br>WORLD</div><div class="sub">Construa. Explore. Entre na batalha!</div><input id="nick" class="field" maxlength="14" placeholder="Seu apelido"><input id="pass" class="field" type="password" placeholder="Crie uma senha (opcional)"><button class="btn" id="enter">JOGAR AGORA</button><button class="btn secondary" id="fullBtn">⛶ TELA CHEIA / DEITAR</button><div class="small">Protótipo local: seu apelido fica salvo neste aparelho. Ainda não há contas online nem partidas multiplayer.</div></div></div>
+<div id="lobby" class="panel hidden"><div class="card">
+<div class="logo">CENTRAL<br>BLOCK FIRE</div><div class="sub">Escolha como quer jogar</div>
+<button class="btn" data-mode="battle">🏆 BATALHA</button>
+<button class="btn secondary" data-mode="survival">🌲 SOBREVIVÊNCIA</button>
+<button class="btn secondary" data-mode="build">🧱 CONSTRUÇÃO</button>
+<button class="btn secondary" data-mode="free">🌎 MUNDO LIVRE</button><button class="btn secondary" id="friendsBtn">👥 AMIGOS</button>
+<div class="small" style="margin-top:12px">Multiplayer online e salas públicas serão conectados numa próxima etapa com servidor.</div>
+<button class="btn" id="backGame">VOLTAR AO JOGO</button>
+</div></div>
+<div id="hud" class="hidden"><div class="top"><div class="pill">👤 <span id="playerName">Player</span><div class="health"><span id="hp"></span></div></div><div class="pill">⭐ Pontos: <span id="score">0</span></div><div class="pill"><span id="modeLabel">🌎 MUNDO LIVRE</span><br><button id="menuBtn" class="btn secondary" style="padding:5px 8px;margin:3px;font-size:11px;pointer-events:auto">MENU</button></div></div><div class="hint">WASD ou setas para andar • toque nos controles</div><div class="controls"><div class="pad"><button class="control up" data-key="forward">▲</button><button class="control left" data-key="left">◀</button><button class="control down" data-key="back">▼</button><button class="control right" data-key="right">▶</button></div><div class="actions"><button id="shoot">🔥<br>ATIRAR</button><button id="jump" class="jump">⬆<br>PULAR</button><button id="build" style="background:#2c9b68">🧱<br>CRIAR</button><button id="shop" style="background:#a46ad8">👕<br>SKINS</button></div></div><div class="bottomnote" id="bottomnote">Alcance os cubos vermelhos e toque em ATIRAR para marcar pontos. CRIAR coloca um bloco.</div></div>
+<div id="shopPanel" class="panel hidden"><div class="card"><div class="logo">LOJA</div><div class="sub">Escolha a aparência do seu avatar</div>
+<button class="btn secondary" data-skin="blue">🔵 Explorador azul</button><button class="btn secondary" data-skin="red">🔴 Explorador vermelho</button><button class="btn secondary" data-skin="green">🟢 Explorador verde</button>
+<button class="btn" id="closeShop">FECHAR</button><div class="small">As skins ficam salvas neste aparelho nesta versão.</div></div></div>
+<div id="friendsPanel" class="panel hidden"><div class="card"><div class="logo">AMIGOS</div><div class="sub">Multiplayer online ainda não conectado.</div><input id="friendName" class="field" maxlength="14" placeholder="Apelido do amigo"><button class="btn" id="addFriend">ADICIONAR À LISTA LOCAL</button><div id="friendList" class="small"></div><button class="btn secondary" id="closeFriends">FECHAR</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bd1f0);scene.fog=new THREE.Fog(0x8bd1f0,35,95);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff5ff,0x52623d,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(12,25,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-0.00025;scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82,metalness:.02});
+const ground=new THREE.Mesh(new THREE.BoxGeometry(100,1,100),mat(0x5caa55));ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
+// tiled paths
+for(let i=-5;i<=5;i++){let p=new THREE.Mesh(new THREE.BoxGeometry(2.2,.04,2.2),mat((i%2)?0x9b9b89:0xb3ad99));p.position.set(i*2.2,-.015,0);scene.add(p)}
+function cube(w,h,d,color,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+// trees and blocky houses
+for(let i=0;i<42;i++){let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;if(Math.abs(x)<8&&Math.abs(z)<12)continue;cube(.8,2,.8,0x76502f,x,1,z);cube(3,3,3,[0x27864c,0x319b55,0x247b4b][i%3],x,3,z)}
+for(let i=0;i<7;i++){let x=(Math.random()-.5)*45,z=(Math.random()-.5)*45;if(Math.abs(x)<10&&Math.abs(z)<10)x+=18;cube(5,3.2,5,0xd58b52,x,1.6,z);cube(5.5,.7,5.5,0x9e3930,x,3.55,z);cube(.9,1.5,.12,0x553b2a,x,1,z+2.56)}
+// player block avatar
+const player=new THREE.Group();scene.add(player);const body=cube(.9,1.1,.5,0x2878d0,0,0,0);body.position.set(0,1.35,0);player.add(body);const head=cube(.72,.72,.72,0xf0bd8d,0,0,0);head.position.set(0,2.25,0);player.add(head);const leg1=cube(.32,.8,.35,0x263c66,0,0,0),leg2=cube(.32,.8,.35,0x263c66,0,0,0);leg1.position.set(-.23,.4,0);leg2.position.set(.23,.4,0);player.add(leg1,leg2);player.position.set(0,0,7);
+// targets
+const targets=[];for(let i=0;i<9;i++){let t=cube(1.1,1.1,1.1,0xe64232,(Math.random()-.5)*34,.65,-12-Math.random()*28);t.userData.alive=true;targets.push(t)}
+const keys={};let score=0,hp=100,vy=0,onGround=true;let move={forward:false,back:false,left:false,right:false};
+let currentMode='free';let placedBlocks=[];let friends=JSON.parse(localStorage.getItem('bfw_friends')||'[]');
+const lobby=document.getElementById('lobby'),shopPanel=document.getElementById('shopPanel'),friendsPanel=document.getElementById('friendsPanel');
+const modeNames={battle:'🏆 BATALHA',survival:'🌲 SOBREVIVÊNCIA',build:'🧱 CONSTRUÇÃO',free:'🌎 MUNDO LIVRE'};
+function setMode(mode){currentMode=mode;document.getElementById('modeLabel').textContent=modeNames[mode];document.getElementById('bottomnote').textContent=mode==='build'?'Toque em CRIAR para construir blocos ao seu redor.':mode==='battle'?'Acerte os alvos vermelhos para ganhar pontos!':mode==='survival'?'Explore o mapa e pratique seus movimentos.':'Explore o mundo e experimente os controles.';lobby.classList.add('hidden')}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.getElementById('menuBtn').onclick=()=>lobby.classList.remove('hidden');
+document.getElementById('backGame').onclick=()=>lobby.classList.add('hidden');document.getElementById('friendsBtn').onclick=()=>{lobby.classList.add('hidden');friendsPanel.classList.remove('hidden')};
+function placeBlock(){const block=cube(1.6,1.6,1.6,0xc78b4d,player.position.x,0.8,player.position.z-2.4);placedBlocks.push(block);if(placedBlocks.length>35){scene.remove(placedBlocks.shift())}}
+document.getElementById('build').onclick=placeBlock;
+document.getElementById('shop').onclick=()=>shopPanel.classList.remove('hidden');
+document.getElementById('closeShop').onclick=()=>shopPanel.classList.add('hidden');
+const skinColors={blue:0x2878d0,red:0xd04438,green:0x2e9b58};
+document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{body.material=mat(skinColors[b.dataset.skin]);localStorage.setItem('bfw_skin',b.dataset.skin)});
+const savedSkin=localStorage.getItem('bfw_skin');if(savedSkin&&skinColors[savedSkin])body.material=mat(skinColors[savedSkin]);
+function renderFriends(){document.getElementById('friendList').textContent=friends.length?'Lista local: '+friends.join(', '):'Nenhum amigo adicionado ainda.'}
+document.getElementById('addFriend').onclick=()=>{let n=document.getElementById('friendName').value.trim();if(n&&!friends.includes(n)){friends.push(n);localStorage.setItem('bfw_friends',JSON.stringify(friends));renderFriends();document.getElementById('friendName').value=''}};
+document.getElementById('closeFriends').onclick=()=>friendsPanel.classList.add('hidden');renderFriends();
+const login=document.getElementById('login'),hud=document.getElementById('hud');document.getElementById('enter').onclick=()=>{let n=document.getElementById('nick').value.trim();if(!n){alert('Digite um apelido para entrar!');return}localStorage.setItem('bfw_nick',n);start(n)};
+async function enterLandscape(){
+ try{
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+  if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+ }catch(e){/* Alguns navegadores só permitem travar a orientação em apps instalados. */}
+}
+document.getElementById('fullBtn').onclick=enterLandscape;
+function start(n){enterLandscape();document.getElementById('playerName').textContent=n;login.classList.add('hidden');hud.classList.remove('hidden');lobby.classList.remove('hidden')}
+const saved=localStorage.getItem('bfw_nick');if(saved)document.getElementById('nick').value=saved;
+function bindButton(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>move[k]=false))}
+document.querySelectorAll('[data-key]').forEach(el=>bindButton(el,el.dataset.key));
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function shoot(){let alive=targets.filter(t=>t.userData.alive);if(!alive.length)return;let dir=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion);let best=null,dist=999;for(let t of alive){let v=t.position.clone().sub(player.position);let along=v.dot(dir);let side=v.clone().addScaledVector(dir,-along).length();if(along>0&&side<3&&along<dist){best=t;dist=along}}if(best&&dist<24){best.userData.alive=false;scene.remove(best);score+=10;document.getElementById('score').textContent=score;hp=Math.min(100,hp+2);document.getElementById('hp').style.width=hp+'%'}else{score=Math.max(0,score);}}
+document.getElementById('shoot').onclick=shoot;document.getElementById('jump').onclick=()=>{if(onGround){vy=8;onGround=false}};
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+let f=keys.w||keys.arrowup||move.forward,b=keys.s||keys.arrowdown||move.back,l=keys.a||keys.arrowleft||move.left,r=keys.d||keys.arrowright||move.right;let dx=(r?1:0)-(l?1:0),dz=(b?1:0)-(f?1:0);let len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;player.position.x+=dx*8*dt;player.position.z+=dz*8*dt;player.rotation.y=Math.atan2(-dx,-dz)}player.position.x=THREE.MathUtils.clamp(player.position.x,-46,46);player.position.z=THREE.MathUtils.clamp(player.position.z,-46,46);
+vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+6,player.position.z+10),.09);camera.lookAt(player.position.x,player.position.y+1.3,player.position.z-2);
+renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});addEventListener('orientationchange',()=>{setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)},250)});
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body></html>
