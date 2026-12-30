@@ -1,0 +1,14 @@
+{
+  "name": "BLOCK FIRE WORLD",
+  "short_name": "BLOCK FIRE",
+  "description": "Construa, explore e entre na batalha!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
